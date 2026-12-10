@@ -1,0 +1,655 @@
+{
+  "id": "c2a89a4cacfc41f49788c225eb4d82f8",
+  "name": "设备故障诊断",
+  "ontologyId": "ai-demo",
+  "goal": "构建设备故障诊断本体，区分具体设备、设备型号、故障现象和维修工单。结合维修手册中的诊断规则，帮助 AI 回答：设备出现液压压力不足时，应该检查什么？哪些工单与同类故障有关？保留每项结论的原文依据。",
+  "mode": "NEW",
+  "extractTypes": true,
+  "extractInstances": true,
+  "chunkSize": 1600,
+  "sources": [
+    {
+      "id": "manual",
+      "name": "液压设备维修手册.md",
+      "text": "# HX-200 液压设备维修手册（演示资料）\nHX-200 是液压成型设备型号。每台具体设备具有唯一的设备编号，并归属于一个设备型号。\n设备的液压系统由液压泵、过滤器和油路组成。额定工作压力为 16 MPa。\n故障 F01 名称为“液压压力不足”。当工作压力低于 12 MPa 时，应先检查过滤器是否堵塞，再检查液压泵是否磨损。\n过滤器堵塞会造成油路阻力增大，从而导致液压压力不足。确认过滤器堵塞后，应更换过滤器并复测压力。\n故障 F02 名称为“油温过高”。当液压油温超过 65 摄氏度时，应检查冷却系统和液压油液位。\n维修工单记录发生故障的具体设备、故障现象、处理措施和处理状态。维修工单不能代替故障类型。\n备件 FLT-20 名称为“液压油过滤器”，适用于 HX-200 型号设备。\n如果更换过滤器后压力仍低于 12 MPa，需要进一步检查液压泵，不能直接认定液压泵已经损坏。"
+    },
+    {
+      "id": "orders",
+      "name": "现场维修工单.txt",
+      "text": "# 现场维修记录（虚构演示数据）\n设备 EQ001 名称为“一号液压机”，型号为 HX-200，安装在 A 车间。\n设备 EQ002 名称为“二号液压机”，型号为 HX-200，安装在 B 车间。\n工单 WO001：设备 EQ001 于 2026-10-28 出现故障 F01（液压压力不足），工作压力为 10 MPa。检查发现过滤器堵塞，更换备件 FLT-20 后压力恢复到 16 MPa。工单状态为已完成。\n工单 WO002：设备 EQ002 于 2026-10-29 出现故障 F01（液压压力不足），工作压力为 11 MPa。过滤器检查正常，正在排查液压泵，尚未确认故障原因。工单状态为处理中。\n工单 WO003：设备 EQ001 于 2026-10-30 出现故障 F02（油温过高），油温为 68 摄氏度。补充液压油并清洁冷却器后温度恢复。工单状态为已完成。"
+    }
+  ],
+  "modelDraft": {
+    "summary": "本模型支持设备故障诊断相关的业务推理，包括识别具体设备、设备型号、故障现象、维修工单和备件，以及基于维修手册的诊断规则。",
+    "objects": [
+      {
+        "id": "Equipment",
+        "name": "具体设备",
+        "description": "具体的物理设备实例，具有唯一编号和安装位置。",
+        "properties": [
+          {
+            "id": "id",
+            "name": "设备编号",
+            "type": "STRING",
+            "required": true,
+            "primaryKey": true
+          },
+          {
+            "id": "name",
+            "name": "设备名称",
+            "type": "STRING",
+            "required": false
+          },
+          {
+            "id": "location",
+            "name": "安装位置",
+            "type": "STRING",
+            "required": false
+          }
+        ],
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ001 名称为“一号液压机”，型号为 HX-200，安装在 A 车间。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "EquipmentModel",
+        "name": "设备型号",
+        "description": "设备的型号类别，定义了设备的规格和适用的备件。",
+        "properties": [
+          {
+            "id": "id",
+            "name": "型号标识",
+            "type": "STRING",
+            "required": true,
+            "primaryKey": true
+          },
+          {
+            "id": "name",
+            "name": "型号名称",
+            "type": "STRING",
+            "required": false
+          },
+          {
+            "id": "ratedPressure",
+            "name": "额定工作压力",
+            "type": "DECIMAL",
+            "required": false
+          }
+        ],
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "HX-200 是液压成型设备型号。每台具体设备具有唯一的设备编号，并归属于一个设备型号。\n设备的液压系统由液压泵、过滤器和油路组成。额定工作压力为 16 MPa。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "Fault",
+        "name": "故障现象",
+        "description": "设备可能出现的故障类型，具有唯一的故障代码和名称。",
+        "properties": [
+          {
+            "id": "id",
+            "name": "故障代码",
+            "type": "STRING",
+            "required": true,
+            "primaryKey": true
+          },
+          {
+            "id": "name",
+            "name": "故障名称",
+            "type": "STRING",
+            "required": false
+          }
+        ],
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "故障 F01 名称为“液压压力不足”。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "WorkOrder",
+        "name": "维修工单",
+        "description": "记录针对具体设备发生的故障进行维修的工单，包含处理措施和状态。",
+        "properties": [
+          {
+            "id": "id",
+            "name": "工单编号",
+            "type": "STRING",
+            "required": true,
+            "primaryKey": true
+          },
+          {
+            "id": "faultTime",
+            "name": "故障发生时间",
+            "type": "DATE",
+            "required": false
+          },
+          {
+            "id": "status",
+            "name": "工单状态",
+            "type": "STRING",
+            "required": false
+          },
+          {
+            "id": "action",
+            "name": "处理措施",
+            "type": "STRING",
+            "required": false
+          }
+        ],
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "维修工单记录发生故障的具体设备、故障现象、处理措施和处理状态。维修工单不能代替故障类型。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "SparePart",
+        "name": "备件",
+        "description": "用于维修的备件，有唯一的备件编号和名称。",
+        "properties": [
+          {
+            "id": "id",
+            "name": "备件编号",
+            "type": "STRING",
+            "required": true,
+            "primaryKey": true
+          },
+          {
+            "id": "name",
+            "name": "备件名称",
+            "type": "STRING",
+            "required": false
+          }
+        ],
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "备件 FLT-20 名称为“液压油过滤器”，适用于 HX-200 型号设备。",
+          "verified": true
+        },
+        "accepted": true
+      }
+    ],
+    "relations": [
+      {
+        "id": "belongsToModel",
+        "name": "归属于型号",
+        "source": "Equipment",
+        "target": "EquipmentModel",
+        "description": "具体设备属于某个设备型号。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "每台具体设备具有唯一的设备编号，并归属于一个设备型号。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "hasFault",
+        "name": "发生故障",
+        "source": "Equipment",
+        "target": "Fault",
+        "description": "具体设备出现了某种故障现象。",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ001 于 2026-10-28 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "recordsFault",
+        "name": "记录故障",
+        "source": "WorkOrder",
+        "target": "Fault",
+        "description": "维修工单记录了所处理的故障现象。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "维修工单记录发生故障的具体设备、故障现象、处理措施和处理状态。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "forEquipment",
+        "name": "针对设备",
+        "source": "WorkOrder",
+        "target": "Equipment",
+        "description": "维修工单是针对某个具体设备创建的。",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO001：设备 EQ001 于 2026-10-28 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "usesSparePart",
+        "name": "使用备件",
+        "source": "WorkOrder",
+        "target": "SparePart",
+        "description": "维修工单中使用了某个备件。",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "更换备件 FLT-20 后压力恢复到 16 MPa。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "applicableToModel",
+        "name": "适用于型号",
+        "source": "SparePart",
+        "target": "EquipmentModel",
+        "description": "某个备件适用于特定的设备型号。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "备件 FLT-20 名称为“液压油过滤器”，适用于 HX-200 型号设备。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "causes",
+        "name": "导致",
+        "source": "Fault",
+        "target": "Fault",
+        "description": "一种故障现象可能导致另一种故障现象。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "过滤器堵塞会造成油路阻力增大，从而导致液压压力不足。",
+          "verified": true
+        },
+        "accepted": false
+      }
+    ],
+    "rules": [
+      {
+        "id": "pressureDiagnosisRule",
+        "name": "液压压力不足诊断规则",
+        "when": "当工作压力低于 12 MPa 时",
+        "then": "应先检查过滤器是否堵塞，再检查液压泵是否磨损。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "当工作压力低于 12 MPa 时，应先检查过滤器是否堵塞，再检查液压泵是否磨损。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "filterCloggingRule",
+        "name": "过滤器堵塞处理规则",
+        "when": "确认过滤器堵塞后",
+        "then": "应更换过滤器并复测压力。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "确认过滤器堵塞后，应更换过滤器并复测压力。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "pumpCheckRule",
+        "name": "液压泵检查规则",
+        "when": "如果更换过滤器后压力仍低于 12 MPa",
+        "then": "需要进一步检查液压泵，不能直接认定液压泵已经损坏。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "如果更换过滤器后压力仍低于 12 MPa，需要进一步检查液压泵，不能直接认定液压泵已经损坏。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "oilTempRule",
+        "name": "油温过高诊断规则",
+        "when": "当液压油温超过 65 摄氏度时",
+        "then": "应检查冷却系统和液压油液位。",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "当液压油温超过 65 摄氏度时，应检查冷却系统和液压油液位。",
+          "verified": true
+        },
+        "accepted": true
+      }
+    ],
+    "questions": [
+      "“工作压力”和“油温”是作为设备运行时的测量属性，还是作为故障诊断时的输入条件？是否需要为设备或工单添加这些属性？",
+      "“处理措施”在工单中是一个自由文本字段，还是可以结构化（例如，关联到具体的检查步骤或备件更换动作）？",
+      "“故障原因”（如“过滤器堵塞”）是否应作为一个独立的对象类型，与“故障现象”区分开？"
+    ]
+  },
+  "instances": {
+    "objects": [
+      {
+        "id": "eq001",
+        "typeId": "Equipment",
+        "name": "一号液压机",
+        "values": {
+          "id": "EQ001",
+          "name": "一号液压机",
+          "location": "A 车间"
+        },
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ001 名称为“一号液压机”，型号为 HX-200，安装在 A 车间。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "eq002",
+        "typeId": "Equipment",
+        "name": "二号液压机",
+        "values": {
+          "id": "EQ002",
+          "name": "二号液压机",
+          "location": "B 车间"
+        },
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ002 名称为“二号液压机”，型号为 HX-200，安装在 B 车间。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "model_hx200",
+        "typeId": "EquipmentModel",
+        "name": "HX-200",
+        "values": {
+          "id": "HX-200",
+          "name": "HX-200",
+          "ratedPressure": 16
+        },
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "HX-200 是液压成型设备型号。每台具体设备具有唯一的设备编号，并归属于一个设备型号。\n设备的液压系统由液压泵、过滤器和油路组成。额定工作压力为 16 MPa。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "fault_f01",
+        "typeId": "Fault",
+        "name": "液压压力不足",
+        "values": {
+          "id": "F01",
+          "name": "液压压力不足"
+        },
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "故障 F01 名称为“液压压力不足”。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "fault_f02",
+        "typeId": "Fault",
+        "name": "油温过高",
+        "values": {
+          "id": "F02",
+          "name": "油温过高"
+        },
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "故障 F02 名称为“油温过高”。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "wo001",
+        "typeId": "WorkOrder",
+        "name": "WO001",
+        "values": {
+          "id": "WO001",
+          "faultTime": "2026-10-28",
+          "status": "已完成",
+          "action": "检查发现过滤器堵塞，更换备件 FLT-20 后压力恢复到 16 MPa。"
+        },
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO001：设备 EQ001 于 2026-10-28 出现故障 F01（液压压力不足），工作压力为 10 MPa。检查发现过滤器堵塞，更换备件 FLT-20 后压力恢复到 16 MPa。工单状态为已完成。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "wo002",
+        "typeId": "WorkOrder",
+        "name": "WO002",
+        "values": {
+          "id": "WO002",
+          "faultTime": "2026-10-29",
+          "status": "处理中",
+          "action": "过滤器检查正常，正在排查液压泵，尚未确认故障原因。"
+        },
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO002：设备 EQ002 于 2026-10-29 出现故障 F01（液压压力不足），工作压力为 11 MPa。过滤器检查正常，正在排查液压泵，尚未确认故障原因。工单状态为处理中。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "wo003",
+        "typeId": "WorkOrder",
+        "name": "WO003",
+        "values": {
+          "id": "WO003",
+          "faultTime": "2026-10-30",
+          "status": "已完成",
+          "action": "补充液压油并清洁冷却器后温度恢复。"
+        },
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO003：设备 EQ001 于 2026-10-30 出现故障 F02（油温过高），油温为 68 摄氏度。补充液压油并清洁冷却器后温度恢复。工单状态为已完成。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "part_flt20",
+        "typeId": "SparePart",
+        "name": "液压油过滤器",
+        "values": {
+          "id": "FLT-20",
+          "name": "液压油过滤器"
+        },
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "备件 FLT-20 名称为“液压油过滤器”，适用于 HX-200 型号设备。",
+          "verified": true
+        },
+        "accepted": true
+      }
+    ],
+    "relations": [
+      {
+        "id": "rel_1",
+        "typeId": "belongsToModel",
+        "source": "eq001",
+        "target": "model_hx200",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ001 名称为“一号液压机”，型号为 HX-200，安装在 A 车间。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_2",
+        "typeId": "belongsToModel",
+        "source": "eq002",
+        "target": "model_hx200",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ002 名称为“二号液压机”，型号为 HX-200，安装在 B 车间。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_3",
+        "typeId": "hasFault",
+        "source": "eq001",
+        "target": "fault_f01",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ001 于 2026-10-28 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_4",
+        "typeId": "hasFault",
+        "source": "eq002",
+        "target": "fault_f01",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ002 于 2026-10-29 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_5",
+        "typeId": "hasFault",
+        "source": "eq001",
+        "target": "fault_f02",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "设备 EQ001 于 2026-10-30 出现故障 F02（油温过高）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_6",
+        "typeId": "recordsFault",
+        "source": "wo001",
+        "target": "fault_f01",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO001：设备 EQ001 于 2026-10-28 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_7",
+        "typeId": "recordsFault",
+        "source": "wo002",
+        "target": "fault_f01",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO002：设备 EQ002 于 2026-10-29 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_8",
+        "typeId": "recordsFault",
+        "source": "wo003",
+        "target": "fault_f02",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO003：设备 EQ001 于 2026-10-30 出现故障 F02（油温过高）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_9",
+        "typeId": "forEquipment",
+        "source": "wo001",
+        "target": "eq001",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO001：设备 EQ001 于 2026-10-28 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_10",
+        "typeId": "forEquipment",
+        "source": "wo002",
+        "target": "eq002",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO002：设备 EQ002 于 2026-10-29 出现故障 F01（液压压力不足）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_11",
+        "typeId": "forEquipment",
+        "source": "wo003",
+        "target": "eq001",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "工单 WO003：设备 EQ001 于 2026-10-30 出现故障 F02（油温过高）",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_12",
+        "typeId": "usesSparePart",
+        "source": "wo001",
+        "target": "part_flt20",
+        "evidence": {
+          "sourceId": "orders",
+          "quote": "更换备件 FLT-20 后压力恢复到 16 MPa。",
+          "verified": true
+        },
+        "accepted": true
+      },
+      {
+        "id": "rel_13",
+        "typeId": "applicableToModel",
+        "source": "part_flt20",
+        "target": "model_hx200",
+        "evidence": {
+          "sourceId": "manual",
+          "quote": "备件 FLT-20 名称为“液压油过滤器”，适用于 HX-200 型号设备。",
+          "verified": true
+        },
+        "accepted": true
+      }
+    ]
+  },
+  "status": "COMPLETED",
+  "revision": 4,
+  "provider": "DeepSeek",
+  "model": "deepseek-ai/DeepSeek-V3.2",
+  "messages": [
+    {
+      "text": "已完成资料分析，生成可审核的模型草稿。请核对概念、关系、规则和原文依据，确认模型后再抽取实例。",
+      "role": "assistant"
+    },
+    {
+      "text": "模型已确认，实例抽取完成。请核对属性值、关系端点与来源，再保存审核结果。",
+      "role": "assistant"
+    },
+    {
+      "role": "assistant",
+      "text": "审核结果已保存。新增类型已进入本体管理的草稿；规则、实例与来源保存在本次构建记录中，可导出 JSON。尚未部署规则或发布实例到在线图谱。"
+    }
+  ],
+  "createdAt": "2026-11-06T06:21:13.785120Z",
+  "updatedAt": "2026-11-06T06:31:41.595606Z"
+}

@@ -54,7 +54,7 @@ public class DatasetController implements DatasetApi {
             String ontologyId, UUID pipelineId, MaterializeRequest materializeRequest) {
         Dataset dataset = datasetService.materialize(ontologyId, pipelineId, materializeRequest);
         URI location =
-                URI.create("/v1/ontologies/" + ontologyId + "/datasets/" + dataset.getId());
+                URI.create("/api/v1/ontologies/" + ontologyId + "/datasets/" + dataset.getId());
         return ResponseEntity.created(location).body(dataset);
     }
 

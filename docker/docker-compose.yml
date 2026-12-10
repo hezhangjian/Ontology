@@ -76,7 +76,7 @@ services:
     expose:
       - "4242"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:4242/actuator/health"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:4242/api/actuator/health"]
       interval: 10s
       timeout: 5s
       retries: 18

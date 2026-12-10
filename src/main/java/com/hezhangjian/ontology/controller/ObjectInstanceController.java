@@ -44,7 +44,7 @@ public class ObjectInstanceController implements ObjectInstanceApi {
             CreateObjectInstanceReq request) {
         ObjectInstance value = instances.create(
                 ontologyId, objectTypeId, request.getProperties(), idempotencyKey);
-        URI location = URI.create("/v1/ontologies/" + ontologyId + "/object-types/"
+        URI location = URI.create("/api/v1/ontologies/" + ontologyId + "/object-types/"
                 + objectTypeId + "/object-instances/" + value.getId());
         return ResponseEntity.created(location)
                 .eTag(Long.toString(value.getVersion()))

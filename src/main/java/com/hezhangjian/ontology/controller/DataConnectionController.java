@@ -168,7 +168,7 @@ public class DataConnectionController implements DataConnectionApi {
 
     private ResponseEntity<DataSource> created(
             String ontologyId, DataConnectionApiService.Versioned<DataSource> value) {
-        URI location = URI.create("/v1/ontologies/" + ontologyId
+        URI location = URI.create("/api/v1/ontologies/" + ontologyId
                 + "/connections/" + value.value().getId());
         return ResponseEntity.created(location)
                 .eTag(value.etag())

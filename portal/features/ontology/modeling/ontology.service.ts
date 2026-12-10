@@ -2,7 +2,7 @@ import { ApiProblem } from '../../../pages/data-connections/services/dataConnect
 import type { ActionExecution, HealthIssue, ModelingSummary, ObjectTypeBackingView, OntologyResource, PropertyView, ResourceKind } from './ontology.types';
 import { activeOntologyId } from '../ontologyContext';
 
-const base = () => `/v1/ontologies/${activeOntologyId()}`;
+const base = () => `/api/v1/ontologies/${activeOntologyId()}`;
 const segment: Record<ResourceKind, string> = {
   OBJECT_TYPE: 'object-types', LINK_TYPE: 'link-types', INTERFACE: 'interfaces', ACTION: 'action-types', FUNCTION: 'functions',
 };

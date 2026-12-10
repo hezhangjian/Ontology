@@ -2,7 +2,7 @@ import { ApiProblem } from '../data-connections/services/dataConnections';
 import type { CreateDatasetInput, Dataset, DatasetFilter, DatasetMetric, DatasetPage, DatasetPreview, DatasetQueryResult, MappingPreview, UpdateDatasetInput } from './types';
 import { activeOntologyId } from '../../features/ontology/ontologyContext';
 
-const base = () => `/v1/ontologies/${activeOntologyId()}`;
+const base = () => `/api/v1/ontologies/${activeOntologyId()}`;
 export function datasetsApi() {
   async function response<T>(path: string, init: RequestInit = {}): Promise<{ data: T; etag?: string }> {
     const response = await fetch(`${base()}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });

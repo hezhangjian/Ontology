@@ -64,8 +64,7 @@ public class DashboardService {
         return jdbc.sql("""
                 SELECT d.id,d.name,d.description,d.lifecycle,d.owner_name,d.visibility,d.refresh_policy,d.etag,
                        d.updated_at,d.last_published_at,v.version AS current_version,
-                       COALESCE(jsonb_array_length(COALESCE(v.definition,dr.definition)->'pages'),0) AS page_count,
-                       COALESCE(jsonb_array_length(COALESCE(v.definition,dr.definition)->'widgets'),0) AS widget_count,
+                       COALESCE(v.definition,dr.definition) AS definition,
                        CASE WHEN EXISTS(SELECT 1 FROM control.dashboard_health_issues h WHERE h.dashboard_id=d.id AND h.status='OPEN' AND h.severity='ERROR') THEN 'ERROR'
                             WHEN EXISTS(SELECT 1 FROM control.dashboard_health_issues h WHERE h.dashboard_id=d.id AND h.status='OPEN') THEN 'WARNING'
                             ELSE COALESCE(v.health_status,'UNKNOWN') END AS health_status,
@@ -810,8 +809,12 @@ public class DashboardService {
     private DashboardSummary summary(ResultSet rs, int row) throws SQLException {
         Integer version = (Integer) rs.getObject("current_version");
         Timestamp published = rs.getTimestamp("last_published_at");
+        String storedDefinition = rs.getString("definition");
+        DashboardDefinition definition = storedDefinition == null ? null : readDefinition(storedDefinition);
+        int pageCount = definition == null || definition.pages() == null ? 0 : definition.pages().size();
+        int widgetCount = definition == null || definition.widgets() == null ? 0 : definition.widgets().size();
         return new DashboardSummary(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("description"),
-                rs.getString("lifecycle"), version, rs.getInt("page_count"), rs.getInt("widget_count"),
+                rs.getString("lifecycle"), version, pageCount, widgetCount,
                 rs.getString("owner_name"), rs.getString("visibility"), rs.getString("refresh_policy"),
                 rs.getString("health_status"), rs.getBoolean("favorite"), rs.getLong("etag"),
                 rs.getTimestamp("updated_at").toInstant(), published == null ? null : published.toInstant());

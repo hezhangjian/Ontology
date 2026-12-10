@@ -24,7 +24,7 @@ interface OntologyDetail extends OntologyCatalogItem {
   etag: string;
 }
 
-export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: boolean; onChanged: () => void }) {
+export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: boolean; onChanged: (id: string | null, loadFailed?: boolean) => void }) {
   const [items, setItems] = useState<OntologyCatalogItem[]>([]);
   const [value, setValue] = useState(activeOntologyId());
   const [loading, setLoading] = useState(true);
@@ -45,13 +45,13 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
     try {
       const catalog = await fetchOntologies();
       setItems(catalog);
-      if (!catalog.some((item) => item.id === activeOntologyId()) && catalog[0]) {
-        setActiveOntologyId(catalog[0].id);
-        setValue(catalog[0].id);
-        onChanged();
-      }
+      const selected = catalog.find((item) => item.id === activeOntologyId()) ?? catalog[0];
+      setActiveOntologyId(selected?.id ?? '');
+      setValue(selected?.id ?? '');
+      onChanged(selected?.id ?? null);
     } catch {
       setLoadFailed(true);
+      onChanged(null, true);
     } finally {
       setLoading(false);
     }
@@ -68,8 +68,8 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
     })),
     { type: 'divider' as const },
     { key: 'create', icon: <PlusOutlined />, label: '新建本体' },
-    { key: 'settings', icon: <SettingOutlined />, label: '当前本体设置' },
-  ], [items]);
+    { key: 'settings', icon: <SettingOutlined />, label: '当前本体设置', disabled: !active },
+  ], [active, items]);
 
   const choose: MenuProps['onClick'] = ({ key }) => {
     if (key === 'create') {
@@ -81,7 +81,7 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
       setSettingsError('');
       setSettingsLoading(true);
       setSettingsOpen(true);
-      void fetch(`/v1/ontologies/${value}`)
+      void fetch(`/api/v1/ontologies/${value}`)
         .then(async (response) => {
           if (!response.ok) throw new Error('本体设置加载失败');
           const detail = await response.json() as OntologyDetail;
@@ -96,7 +96,7 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
     if (id === value) return;
     setActiveOntologyId(id);
     setValue(id);
-    onChanged();
+    onChanged(id);
   };
 
   const saveSettings = async () => {
@@ -104,7 +104,7 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
     setSettingsLoading(true);
     setSettingsError('');
     try {
-      const response = await fetch(`/v1/ontologies/${value}`, {
+      const response = await fetch(`/api/v1/ontologies/${value}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -123,7 +123,7 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
       setActiveOntologyId(updated.id);
       setValue(updated.id);
       setSettingsOpen(false);
-      onChanged();
+      onChanged(updated.id);
     } catch (cause) {
       setSettingsError(cause instanceof Error ? cause.message : '本体设置保存失败');
     } finally {
@@ -136,7 +136,7 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
     setCreating(true);
     setCreateError('');
     try {
-      const response = await fetch('/v1/ontologies', {
+      const response = await fetch('/api/v1/ontologies', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
@@ -151,7 +151,7 @@ export default function OntologySwitcher({ collapsed, onChanged }: { collapsed: 
       setValue(created.id);
       setCreateOpen(false);
       form.resetFields();
-      onChanged();
+      onChanged(created.id);
     } catch (cause) {
       setCreateError(cause instanceof Error ? cause.message : '本体创建失败');
     } finally {

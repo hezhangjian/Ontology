@@ -196,7 +196,7 @@ public class DashboardController implements DashboardApi {
     }
 
     private URI location(String ontologyId, DashboardDetail value) {
-        return URI.create("/v1/ontologies/" + ontologyId
+        return URI.create("/api/v1/ontologies/" + ontologyId
                 + "/dashboards/"
                 + Objects.requireNonNull(value.getSummary(), "Dashboard summary is required").getId());
     }

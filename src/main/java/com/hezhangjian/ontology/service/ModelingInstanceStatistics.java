@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ModelingInstanceStatistics {
     private final ObjectInstanceAuthorityReader objects;
+
     private final SqlClientRepository jdbc;
 
     public ModelingInstanceStatistics(
@@ -21,18 +22,19 @@ public class ModelingInstanceStatistics {
     public Map<String, Long> objectCounts(UUID ontologyId) {
         Map<String, Long> result = new LinkedHashMap<>();
         jdbc.sql("""
-                SELECT id,physical_key
+                SELECT id,physical_key,active_version
                 FROM control.ontology_resources
                 WHERE ontology_id=:ontology AND kind='OBJECT_TYPE'
                 ORDER BY physical_key
                 """).param("ontology", ontologyId)
                 .query((row, number) -> new TypeBinding(
                         row.getObject("id", UUID.class),
-                        row.getString("physical_key")))
+                        row.getString("physical_key"),
+                        row.getObject("active_version") != null))
                 .list()
                 .forEach(type -> result.put(
                         type.id().toString(),
-                        objects.count(ontologyId, type.physicalKey())));
+                        type.published() ? objects.count(ontologyId, type.physicalKey()) : 0L));
         return Map.copyOf(result);
     }
 
@@ -41,16 +43,19 @@ public class ModelingInstanceStatistics {
         jdbc.sql("""
                 SELECT r.id,count(latest.entity_key) instance_count
                 FROM control.ontology_resources r
-                LEFT JOIN LATERAL (
-                  SELECT DISTINCT ON (ledger.entity_key)
-                         ledger.entity_key,ledger.event_type
+                LEFT JOIN (
+                  SELECT ledger.entity_key,ledger.event_type,
+                         row_number() OVER (
+                           PARTITION BY ledger.entity_key
+                           ORDER BY ledger.projection_sequence DESC
+                         ) AS position
                   FROM control.projection_ledger ledger
-                  WHERE ledger.ontology_id=r.ontology_id
-                    AND ledger.entity_key LIKE
-                      (r.ontology_id::text || ':relation:' || r.physical_key || ':%')
+                  WHERE ledger.ontology_id=:ontology
                     AND ledger.status IN ('PROJECTED','STALE')
-                  ORDER BY ledger.entity_key,ledger.projection_sequence DESC
-                ) latest ON latest.event_type<>'relation.delete'
+                ) latest ON latest.entity_key LIKE
+                      (CAST(r.ontology_id AS text) || ':relation:' || r.physical_key || ':%')
+                    AND latest.position=1
+                    AND latest.event_type<>'relation.delete'
                 WHERE r.ontology_id=:ontology AND r.kind='LINK_TYPE'
                 GROUP BY r.id,r.physical_key
                 ORDER BY r.physical_key
@@ -63,5 +68,5 @@ public class ModelingInstanceStatistics {
         return Map.copyOf(result);
     }
 
-    private record TypeBinding(UUID id, String physicalKey) {}
+    private record TypeBinding(UUID id, String physicalKey, boolean published) {}
 }

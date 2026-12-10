@@ -252,7 +252,7 @@ public class ModelingController implements ModelingApi {
 
     private ResponseEntity<ResourceView> created(
             VersionedResource value, String ontologyId, String segment) {
-        URI location = URI.create("/v1/ontologies/" + ontologyId + "/" + segment + "/"
+        URI location = URI.create("/api/v1/ontologies/" + ontologyId + "/" + segment + "/"
                 + value.resource().getId());
         return ResponseEntity.created(location)
                 .eTag(Long.toString(value.etag()))

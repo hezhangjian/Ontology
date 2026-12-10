@@ -35,7 +35,7 @@ export type ConversationStreamEvent =
 
 export function conversationApi() {
   const agentId = '00000000-0000-0000-0000-00000000b001';
-  const base = () => `/v1/ontologies/${activeOntologyId()}/agents/${agentId}/conversations`;
+  const base = () => `/api/v1/ontologies/${activeOntologyId()}/agents/${agentId}/conversations`;
   const request = async <T,>(path: string, init: RequestInit = {}) => {
     const response = await fetch(`${base()}${path}`, {
       ...init,

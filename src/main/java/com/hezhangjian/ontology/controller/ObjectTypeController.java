@@ -44,7 +44,7 @@ public class ObjectTypeController implements ObjectTypeApi {
                 modelingService.create(ontologyId, OBJECT_TYPE, resourceDraftRequest);
         instanceSchemas.provision(ontologyId, value.resource().getId());
         startDatasetImport(ontologyId, value.resource().getId(), resourceDraftRequest);
-        URI location = URI.create("/v1/ontologies/" + ontologyId + "/object-types/"
+        URI location = URI.create("/api/v1/ontologies/" + ontologyId + "/object-types/"
                 + value.resource().getId());
         return ResponseEntity.created(location)
                 .eTag(Long.toString(value.etag()))

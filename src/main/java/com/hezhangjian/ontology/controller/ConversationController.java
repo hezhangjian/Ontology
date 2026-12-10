@@ -48,7 +48,7 @@ public class ConversationController implements ConversationApi {
             CreateConversationRequest createConversationRequest) {
         Conversation conversation =
                 conversationService.create(ontologyId, createConversationRequest);
-        URI location = URI.create("/v1/ontologies/" + ontologyId + "/agents/" + agentId
+        URI location = URI.create("/api/v1/ontologies/" + ontologyId + "/agents/" + agentId
                 + "/conversations/" + conversation.getId());
         return ResponseEntity.created(location).body(conversation);
     }

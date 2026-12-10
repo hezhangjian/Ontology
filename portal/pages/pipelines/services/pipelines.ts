@@ -14,7 +14,7 @@ import type {
 } from '../types';
 import { activeOntologyId } from '../../../features/ontology/ontologyContext';
 
-const base = () => `/v1/ontologies/${activeOntologyId()}`;
+const base = () => `/api/v1/ontologies/${activeOntologyId()}`;
 
 export function pipelinesApi() {
   async function response<T>(path: string, init: RequestInit = {}): Promise<{ data: T; etag?: string }> {

@@ -16,14 +16,14 @@
 export API_BASE='http://localhost:4242'
 export ONTOLOGY_ID='dataai'
 export OBJECT_TYPE_ID='employee'
-export INSTANCE_URL="$API_BASE/v1/ontologies/$ONTOLOGY_ID/object-types/$OBJECT_TYPE_ID/object-instances"
+export INSTANCE_URL="$API_BASE/api/v1/ontologies/$ONTOLOGY_ID/object-types/$OBJECT_TYPE_ID/object-instances"
 export EXISTING_OBJECT_ID='EMP001'
 export DEMO_OBJECT_ID='EMP-DEMO-001'
 ```
 
 ## 1. 列表（Read）
 
-`GET /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances`
+`GET /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances`
 
 ```sh
 curl -sS "$INSTANCE_URL?pageSize=25"
@@ -65,7 +65,7 @@ curl -sSG "$INSTANCE_URL" --data-urlencode 'pageSize=25' --data-urlencode 'curso
 
 ## 2. 条件查询（Read）
 
-`POST /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/query`
+`POST /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/query`
 
 ```sh
 curl -sS -X POST "$INSTANCE_URL/query" \
@@ -92,7 +92,7 @@ curl -sS -X POST "$INSTANCE_URL/query" \
 
 ## 3. 聚合（Read）
 
-`POST /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/aggregate`
+`POST /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/aggregate`
 
 ```sh
 curl -sS -X POST "$INSTANCE_URL/aggregate" \
@@ -118,7 +118,7 @@ curl -sS -X POST "$INSTANCE_URL/aggregate" \
 
 ## 4. 获取一个已有的人员对象（Read）
 
-`GET /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}`
+`GET /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}`
 
 ```sh
 curl -i "$INSTANCE_URL/$EXISTING_OBJECT_ID"
@@ -136,7 +136,7 @@ Content-Type: application/json
 
 ## 5. 创建人员对象（Create）
 
-`POST /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances`
+`POST /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances`
 
 ```sh
 curl -i -X POST "$INSTANCE_URL" \
@@ -157,7 +157,7 @@ curl -i -X POST "$INSTANCE_URL" \
 
 ```http
 HTTP/1.1 201 Created
-Location: /v1/ontologies/dataai/object-types/employee/object-instances/EMP-DEMO-001
+Location: /api/v1/ontologies/dataai/object-types/employee/object-instances/EMP-DEMO-001
 ETag: "1"
 Content-Type: application/json
 
@@ -166,7 +166,7 @@ Content-Type: application/json
 
 ## 6. 更新演示人员（Update）
 
-`PATCH /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}`
+`PATCH /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}`
 
 ```sh
 curl -i -X PATCH "$INSTANCE_URL/$DEMO_OBJECT_ID" \
@@ -194,7 +194,7 @@ Content-Type: application/json
 
 ## 7. 批量变更（Create / Update / Delete）
 
-`POST /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/bulk`
+`POST /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/bulk`
 
 批量创建：
 
@@ -237,7 +237,7 @@ curl -sS -X POST "$INSTANCE_URL/bulk" \
 
 ## 8. 获取投影状态（Read）
 
-`GET /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}/projection-status`
+`GET /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}/projection-status`
 
 ```sh
 curl -sS "$INSTANCE_URL/$EXISTING_OBJECT_ID/projection-status"
@@ -251,7 +251,7 @@ curl -sS "$INSTANCE_URL/$EXISTING_OBJECT_ID/projection-status"
 
 ## 9. 从当前人员数据集导入（Create）
 
-`POST /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/imports`
+`POST /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/imports`
 
 当前人员模型的来源数据集为 `dataset-9ba9f6e3`，字段映射如下：
 
@@ -310,7 +310,7 @@ curl -sS -X DELETE "$INSTANCE_URL/imports/$IMPORT_JOB_ID"
 
 ## 11. 投影对账及结果查询（Create / Read）
 
-`POST /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/reconciliations`
+`POST /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/reconciliations`
 
 ```sh
 curl -sS -X POST "$INSTANCE_URL/reconciliations" \
@@ -339,7 +339,7 @@ curl -sS "$INSTANCE_URL/reconciliations/$RECONCILIATION_JOB_ID"
 
 ## 12. 删除演示人员（Delete）
 
-`DELETE /v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}`
+`DELETE /api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances/{objectId}`
 
 执行第 6 步后，示例对象的 ETag 为 `"2"`：
 

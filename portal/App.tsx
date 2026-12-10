@@ -27,6 +27,7 @@ import type { ResourceKind } from './features/ontology/modeling/ontology.types';
 import OntologySwitcher from './features/ontology/OntologySwitcher';
 import { activeOntologyId } from './features/ontology/ontologyContext';
 
+const AiBuildWorkbench = lazy(() => import('./components/ai-build/AiBuildWorkbench'));
 const AssistedDevelopmentDashboardPage = lazy(() => import('./app/effective/AiAssistedDevelopmentDashboardPage'));
 const ConversationCenterPage = lazy(() => import('./features/aip/conversations/ConversationCenterPage'));
 const DashboardEditorPage = lazy(() => import('./features/applications/dashboards/pages/DashboardEditorPage'));
@@ -82,11 +83,13 @@ function App() {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [location, setLocation] = useState(window.location.pathname + window.location.search);
   const [ontologyId, setOntologyId] = useState(activeOntologyId);
+  const [ontologyStatus, setOntologyStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading');
   const [ontologyEpoch, setOntologyEpoch] = useState(0);
-  const handleOntologyChanged = useCallback(() => {
+  const handleOntologyChanged = useCallback((id: string | null, loadFailed = false) => {
     startTransition(() => {
       setOntologyEpoch((value) => value + 1);
-      setOntologyId(activeOntologyId());
+      setOntologyId(id ?? '');
+      setOntologyStatus(loadFailed ? 'error' : id ? 'ready' : 'empty');
     });
   }, []);
 
@@ -126,6 +129,7 @@ function App() {
       label: '本体',
       children: [
         { key: '/ontology', icon: <DeploymentUnitOutlined />, label: '本体管理' },
+        { key: '/ontology/ai-build', icon: <RobotOutlined />, label: 'AI 自动构建' },
         {
           key: 'object-explorer',
           icon: <SearchOutlined />,
@@ -180,7 +184,7 @@ function App() {
   ], [ontologyId]);
 
   const path = window.location.pathname;
-  if (path.match(/^\/apps\/dashboards\/[^/]+\/(edit|fullscreen)$/)) {
+  if (ontologyStatus === 'ready' && path.match(/^\/apps\/dashboards\/[^/]+\/(edit|fullscreen)$/)) {
     return <Suspense fallback={<PageFallback />}>
       <RouteContent location={location} navigate={navigate} ontologyId={ontologyId} />
     </Suspense>;
@@ -202,7 +206,7 @@ function App() {
     : path.startsWith('/data/pipelines')
     ? path.includes('/runs/') ? ['数据', '管道构建', '运行详情'] : path.endsWith('/new') ? ['数据', '管道构建', '新建管道'] : path.includes('/edit') ? ['数据', '管道构建', 'DAG 编辑器'] : ['数据', '管道构建']
     : path.includes('/new') ? ['数据', '数据连接', '新建连接'] : path.includes('/edit') ? ['数据', '数据连接', '编辑配置'] : path.match(/^\/data\/connections\/[^/]+/) ? ['数据', '数据连接', '连接详情'] : ['数据', '数据连接'];
-  const selectedNavigationKey = path.startsWith('/aip/conversations') ? '/aip/conversations' : path === '/ontology/explorer/search' ? '/ontology/explorer/search' : path.startsWith('/ontology/explorer') ? '/ontology/explorer' : path.startsWith('/ontology') ? '/ontology' : path.startsWith('/apps/assisted-development') ? '/apps/assisted-development' : path.startsWith('/apps/quality-operations') ? path : path.startsWith('/apps/dashboards') ? '/apps/dashboards' : path.startsWith('/data/connections') ? '/data/connections' : path.startsWith('/data/pipelines') ? '/data/pipelines' : path.startsWith('/data/datasets') ? '/data/datasets' : path;
+  const selectedNavigationKey = path.startsWith('/ontology/ai-build') ? '/ontology/ai-build' : path.startsWith('/aip/conversations') ? '/aip/conversations' : path === '/ontology/explorer/search' ? '/ontology/explorer/search' : path.startsWith('/ontology/explorer') ? '/ontology/explorer' : path.startsWith('/ontology') ? '/ontology' : path.startsWith('/apps/assisted-development') ? '/apps/assisted-development' : path.startsWith('/apps/quality-operations') ? path : path.startsWith('/apps/dashboards') ? '/apps/dashboards' : path.startsWith('/data/connections') ? '/data/connections' : path.startsWith('/data/pipelines') ? '/data/pipelines' : path.startsWith('/data/datasets') ? '/data/datasets' : path;
 
   return (
     <Layout className="app-shell">
@@ -236,7 +240,14 @@ function App() {
         </Header>
         <Content className="app-content">
           <Suspense fallback={<PageFallback />}>
-            <RouteContent key={ontologyEpoch} location={location} navigate={navigate} ontologyId={ontologyId} />
+            {ontologyStatus === 'loading' ? <PageFallback /> : ontologyStatus === 'ready'
+              ? <RouteContent key={ontologyEpoch} location={location} navigate={navigate} ontologyId={ontologyId} />
+              : <Result
+                  status={ontologyStatus === 'error' ? 'error' : 'info'}
+                  title={ontologyStatus === 'error' ? '本体列表加载失败' : '先创建一个本体'}
+                  subTitle={ontologyStatus === 'error' ? '请重试加载本体列表。' : '在导航栏的本体菜单中新建本体后，即可管理数据、构建模型和使用应用。'}
+                  extra={ontologyStatus === 'error' ? <Button onClick={() => window.location.reload()}>重试</Button> : undefined}
+                />}
           </Suspense>
         </Content>
       </Layout>
@@ -283,6 +294,7 @@ function RouteContent({ location, navigate, ontologyId }: { location: string; na
     if (mode === 'edit') return <DashboardEditorPage dashboardId={id} navigate={navigate} />;
     return <DashboardViewPage dashboardId={id} fullscreen={mode === 'fullscreen'} navigate={navigate} />;
   }
+  if (path === '/ontology/ai-build') return <AiBuildWorkbench ontologyId={ontologyId} navigate={navigate} />;
   if (path.startsWith('/ontology/explorer')) {
     return explorerRoute({ navigate, path });
   }
@@ -334,6 +346,7 @@ function ontologyRoute({ navigate, path }: { navigate: (path: string) => void; p
 }
 
 function ontologyCrumb(path: string) {
+  if (path === '/ontology/ai-build') return 'AI 自动构建';
   if (path === '/ontology/object-types/new/from-dataset') return '从 Dataset 创建对象';
   if (path.includes('/object-types')) return '对象类型';
   if (path.includes('/properties')) return '属性目录';

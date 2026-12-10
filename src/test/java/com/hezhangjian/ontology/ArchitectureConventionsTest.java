@@ -33,7 +33,7 @@ class ArchitectureConventionsTest {
                 .filter(path -> read(path).contains("@RestController"))
                 .toList();
 
-        assertThat(controllers).hasSize(12);
+        assertThat(controllers).hasSize(13);
         assertThat(controllers).allSatisfy(controller -> {
             String source = read(controller);
             assertThat(source).containsPattern(
@@ -124,8 +124,8 @@ class ArchitectureConventionsTest {
                 (Map<String, Map<String, Object>>) document.get("paths");
         assertThat(paths)
                 .containsKeys(
-                        "/v1/ontologies/{ontologyId}/explorer/home",
-                        "/v1/ontologies/{ontologyId}/search/objects");
+                        "/api/v1/ontologies/{ontologyId}/explorer/home",
+                        "/api/v1/ontologies/{ontologyId}/search/objects");
     }
 
     @Test
@@ -162,11 +162,11 @@ class ArchitectureConventionsTest {
                 (Map<String, Map<String, Object>>) document.get("paths");
         assertThat(paths)
                 .containsKeys(
-                        "/v1/ontologies/{ontologyId}/object-types",
-                        "/v1/ontologies/{ontologyId}/object-types/{objectTypeId}")
+                        "/api/v1/ontologies/{ontologyId}/object-types",
+                        "/api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}")
                 .doesNotContainKeys(
-                        "/v1/ontologies/{ontologyId}/modeling/object-types",
-                        "/v1/ontologies/{ontologyId}/modeling/object-types/{id}");
+                        "/api/v1/ontologies/{ontologyId}/modeling/object-types",
+                        "/api/v1/ontologies/{ontologyId}/modeling/object-types/{id}");
 
         Map<String, Map<String, Object>> schemas =
                 (Map<String, Map<String, Object>>) ((Map<String, Object>)
@@ -176,12 +176,12 @@ class ArchitectureConventionsTest {
                 .doesNotContainKeys("CreateObjectTypeReq", "ObjectType", "UpdateObjectTypeReq");
 
         Map<String, Object> collection =
-                paths.get("/v1/ontologies/{ontologyId}/object-types");
+                paths.get("/api/v1/ontologies/{ontologyId}/object-types");
         assertSchemaReference(collection, "post", "requestBody", "ResourceDraftRequest");
         assertResponseSchemaReference(collection, "post", "201", "ResourceView");
 
         Map<String, Object> item =
-                paths.get("/v1/ontologies/{ontologyId}/object-types/{objectTypeId}");
+                paths.get("/api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}");
         assertSchemaReference(item, "patch", "requestBody", "ResourceIdentityRequest");
         assertResponseSchemaReference(item, "get", "200", "ResourceView");
     }
@@ -193,7 +193,7 @@ class ArchitectureConventionsTest {
         Map<String, Map<String, Object>> paths =
                 (Map<String, Map<String, Object>>) document.get("paths");
         String collection =
-                "/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances";
+                "/api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/object-instances";
         String item = collection + "/{objectId}";
         assertThat(paths)
                 .containsKeys(
@@ -206,8 +206,8 @@ class ArchitectureConventionsTest {
                         item,
                         item + "/projection-status")
                 .doesNotContainKeys(
-                        "/v1/ontologies/{ontologyId}/object-instances/query",
-                        "/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/objects");
+                        "/api/v1/ontologies/{ontologyId}/object-instances/query",
+                        "/api/v1/ontologies/{ontologyId}/object-types/{objectTypeId}/objects");
 
         assertSchemaReference(
                 paths.get(collection), "post", "requestBody", "CreateObjectInstanceReq");
@@ -244,7 +244,8 @@ class ArchitectureConventionsTest {
         Map<String, Map<String, Object>> paths =
                 (Map<String, Map<String, Object>>) document.get("paths");
         assertThat(paths.keySet())
-                .startsWith("/v1/ontologies", "/v1/ontologies/{ontologyId}");
+                .startsWith("/api/v1/ontologies", "/api/v1/ontologies/{ontologyId}")
+                .allSatisfy(path -> assertThat(path).startsWith("/api/v1/"));
         paths.forEach((path, pathItem) -> pathItem.forEach((method, value) -> {
             if (!HTTP_METHODS.contains(method)) {
                 return;

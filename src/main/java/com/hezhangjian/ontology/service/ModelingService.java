@@ -229,6 +229,10 @@ public class ModelingService {
         if (resource.kind() != ResourceKind.OBJECT_TYPE) {
             throw problem("RESOURCE_KIND_INVALID", "目标资源不是对象类型");
         }
+        if (resource.activeVersion() == null && resource.definition().containsKey("aiBuildId")) {
+            return new ObjectTypeBackingView("ACTION", null, null, null, null, List.of(),
+                    null, "NOT_DEPLOYED", null, 0, resource.properties().size(), "DRAFT");
+        }
         record Backing(
                 UUID versionId,
                 String sourceMode,
@@ -1240,7 +1244,10 @@ public class ModelingService {
     private Instant instant(ResultSet row, String column) throws SQLException { Timestamp value = row.getTimestamp(column); return value == null ? null : value.toInstant(); }
     private Integer nullableInteger(ResultSet row, String column) throws SQLException { int value = row.getInt(column); return row.wasNull() ? null : value; }
     private Long nullableLong(ResultSet row, String column) throws SQLException { long value = row.getLong(column); return row.wasNull() ? null : value; }
-    private List<String> strings(Array array) throws SQLException { return array == null ? List.of() : List.of((String[]) array.getArray()); }
+    private List<String> strings(Array array) throws SQLException {
+        return array == null ? List.of() : java.util.Arrays.stream((Object[]) array.getArray())
+                .map(String::valueOf).toList();
+    }
     private String safeFailure(Exception failure) { String message = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage(); return message.substring(0, Math.min(900, message.length())); }
     private ConnectionProblem problem(String code, String message) { return new ConnectionProblem(code, message); }
     private record PreviewRecord(UUID id, int actionVersion, String edits,

@@ -39,7 +39,7 @@ class ObjectTypeControllerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getHeaders().getETag()).isEqualTo("\"1\"");
         assertThat(response.getHeaders().getLocation())
-                .hasPath("/v1/ontologies/token_api/object-types/employee");
+                .hasPath("/api/v1/ontologies/token_api/object-types/employee");
         assertThat(response.getBody()).isSameAs(view);
     }
 

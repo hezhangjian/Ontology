@@ -14,7 +14,7 @@ import type {
 } from '../types';
 import { activeOntologyId } from '../../../features/ontology/ontologyContext';
 
-const base = () => `/v1/ontologies/${activeOntologyId()}`;
+const base = () => `/api/v1/ontologies/${activeOntologyId()}`;
 
 export class ApiProblem extends Error {
   constructor(

@@ -34,10 +34,12 @@ To run the existing build without rebuilding:
 java -jar target/ontology.jar --server.address=0.0.0.0
 ```
 
-The `local` profile uses in-memory H2 and creates the JPA tables on startup; data is discarded when the process exits.
-It supports basic ontology management without external infrastructure. PostgreSQL migrations, message consumers,
-scheduled background work, and projection storage initialization are disabled in this profile.
-Features that depend on the other platform tables or external services still require further local adaptation.
+The `local` profile uses in-memory H2 and initializes its tables from `src/main/resources/db/local/schema.sql`;
+data is discarded when the process exits. It supports basic ontology management and loading the portal's management
+pages without external infrastructure. PostgreSQL migrations, message consumers, scheduled background work, and
+projection storage initialization are disabled in this profile. Keep the local schema aligned when changing the
+PostgreSQL migrations. Other workflows still require further local adaptation; object search with published types,
+pipeline execution, and model inference depend on their external services.
 
 To use the full infrastructure, configure the required values in `docker/.env` following `docker/.env.example`,
 including `POSTGRES_PASSWORD`, `POSTGRES_URL`, and `POSTGRES_USER`, then run `SPRING_PROFILES_ACTIVE=postgres pnpm serve`.
@@ -75,6 +77,10 @@ docker compose -f docker/docker-compose.yml down
 ## Documentation
 
 See `docs/README.md` for project documentation.
+
+AI-assisted ontology construction is available at `/ontology/ai-build`. Configure `DEEPSEEK_API_KEY`,
+`DEEPSEEK_BASE_URL`, and `DEEPSEEK_MODEL`, then use the document-to-model review workflow.
+See [AI ontology construction](docs/ai-ontology-build.md) for setup, review steps, and current delivery boundaries.
 
 ## API Contracts
 

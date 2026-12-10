@@ -187,6 +187,12 @@ export default function ResourceDetailPage({
           </Button>
         </Space>
       </div>
+      {typeof resource.definition.aiBuildId === 'string' && <Alert
+        type="info"
+        message="此类型来自 AI 本体构建"
+        description={<span>原文依据、审核结果和候选实例保留在构建记录中。<Button type="link" onClick={() => navigate(`/ontology/ai-build?build=${encodeURIComponent(String(resource.definition.aiBuildId))}`)}>查看构建来源</Button></span>}
+        style={{ marginBottom: 16 }}
+      />}
       <Tabs items={tabs} />
       <Modal cancelText="取消" confirmLoading={editing} okText="保存" onCancel={() => setEditOpen(false)} onOk={() => void saveIdentity()} open={editOpen} title={`修改${titles[kind]}`}>
         <Form form={identityForm} layout="vertical">

@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 class ObjectInstanceControllerTest {
     private static final String COLLECTION =
-            "/v1/ontologies/hr/object-types/person/object-instances";
+            "/api/v1/ontologies/hr/object-types/person/object-instances";
 
     private final ObjectInstanceApiService instances = mock(ObjectInstanceApiService.class);
 

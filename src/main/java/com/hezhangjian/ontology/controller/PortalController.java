@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 @ConditionalOnResource(resources = "classpath:/static/index.html")
 public class PortalController {
-    @GetMapping({"/data/**", "/ontology/**"})
+    @GetMapping({"/aip/**", "/apps/**", "/data/**", "/ontology/**"})
     public String portal() {
         return "forward:/index.html";
     }

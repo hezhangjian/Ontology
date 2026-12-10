@@ -62,7 +62,7 @@ public class PipelineController implements PipelineApi {
         PipelineApiService.Versioned<Pipeline> created =
                 pipelineService.create(ontologyId, request);
         URI location = URI.create(
-                "/v1/ontologies/" + ontologyId + "/pipelines/" + created.value().getId());
+                "/api/v1/ontologies/" + ontologyId + "/pipelines/" + created.value().getId());
         return ResponseEntity.created(location)
                 .eTag(created.etag())
                 .body(created.value());
@@ -86,7 +86,7 @@ public class PipelineController implements PipelineApi {
         PipelineApiService.Versioned<Pipeline> copy =
                 pipelineService.duplicate(ontologyId, id);
         URI location = URI.create(
-                "/v1/ontologies/" + ontologyId + "/pipelines/" + copy.value().getId());
+                "/api/v1/ontologies/" + ontologyId + "/pipelines/" + copy.value().getId());
         return ResponseEntity.created(location).eTag(copy.etag()).body(copy.value());
     }
 

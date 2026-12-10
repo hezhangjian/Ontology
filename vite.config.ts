@@ -12,7 +12,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api": "http://localhost:4242",
+      "/api": process.env.ONTOLOGY_BACKEND_URL ?? "http://localhost:4242",
     },
   },
 });

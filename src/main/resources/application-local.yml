@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:ontology;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;INIT=CREATE SCHEMA IF NOT EXISTS control
+    url: jdbc:h2:mem:ontology;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
     driver-class-name: org.h2.Driver
     username: ontology
     password:
@@ -8,7 +8,11 @@ spring:
     enabled: false
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/local/schema.sql
 
 ontology:
   connections:

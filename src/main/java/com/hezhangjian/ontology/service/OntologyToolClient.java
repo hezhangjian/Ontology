@@ -265,7 +265,7 @@ public final class OntologyToolClient {
     private Object patch(String path, Object body, Map<String, String> headers, RequestContext context) { return request("PATCH", path, body, headers, context); }
 
     private Object request(String method, String path, Object body, Map<String, String> headers, RequestContext context) {
-        String scopedPath = "/v1/ontologies/" + context.ontologyId() + path;
+        String scopedPath = "/api/v1/ontologies/" + context.ontologyId() + path;
         WebClient.RequestBodySpec request = web.method(org.springframework.http.HttpMethod.valueOf(method)).uri(scopedPath);
         headers.forEach(request::header);
         WebClient.ResponseSpec response = (body == null ? request.retrieve() : request.bodyValue(body).retrieve())

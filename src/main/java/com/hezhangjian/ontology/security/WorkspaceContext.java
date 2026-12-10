@@ -19,7 +19,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class WorkspaceContext extends OncePerRequestFilter {
     private static final ThreadLocal<UUID> CURRENT = new ThreadLocal<>();
-    private static final Pattern ONTOLOGY_PATH = Pattern.compile("^/v1/ontologies/([^/]+)(?:/.*)?$");
+    private static final Pattern ONTOLOGY_PATH = Pattern.compile("^/api/v1/ontologies/([^/]+)(?:/.*)?$");
     private final ObjectProvider<OntologyRepository> ontologyRepositories;
 
     public WorkspaceContext(ObjectProvider<OntologyRepository> ontologyRepositories) {

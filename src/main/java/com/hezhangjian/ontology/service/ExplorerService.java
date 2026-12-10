@@ -65,13 +65,17 @@ public class ExplorerService {
 
     public SearchResponse search(SearchRequest request, Actor actor) {
         int size = request.size() == null ? 30 : Math.min(Math.max(request.size(), 1), 100);
+        List<ObjectTypeDefinition> availableTypes = types();
+        if (availableTypes.isEmpty()) {
+            return new SearchResponse(List.of(), List.of(), 0, Instant.now());
+        }
         List<ObjectSummary> objects = new ArrayList<>();
         for (RawSearchHit hit : storage.globalSearch(request.query(), size, actor)) {
             ObjectTypeDefinition type = findTypeByStorageKey(hit.objectType());
             if (type != null) objects.add(summary(hit, type));
         }
         String needle = request.query() == null ? "" : request.query().toLowerCase();
-        List<ObjectTypeDefinition> matchingTypes = types().stream()
+        List<ObjectTypeDefinition> matchingTypes = availableTypes.stream()
                 .filter(type -> needle.isBlank() || type.displayName().toLowerCase().contains(needle)
                         || type.apiName().toLowerCase().contains(needle)).toList();
         return new SearchResponse(

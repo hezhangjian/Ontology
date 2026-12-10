@@ -45,7 +45,7 @@ class DataConnectionControllerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getHeaders().getLocation())
-                .hasToString("/v1/ontologies/" + ONTOLOGY_ID + "/connections/" + connectionId);
+                .hasToString("/api/v1/ontologies/" + ONTOLOGY_ID + "/connections/" + connectionId);
     }
 
     @Test
